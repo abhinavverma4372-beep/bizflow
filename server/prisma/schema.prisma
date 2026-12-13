@@ -1,0 +1,106 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        Int        @id @default(autoincrement())
+  name      String
+  email     String     @unique
+  role      String     @default("Staff")
+  status    String     @default("Active")
+  createdAt DateTime   @default(now())
+  auditLogs AuditLog[]
+}
+
+model Supplier {
+  id             Int             @id @default(autoincrement())
+  name           String
+  contactName    String
+  email          String
+  phone          String
+  leadTimeDays   Int             @default(5)
+  products       Product[]
+  purchaseOrders PurchaseOrder[]
+}
+
+model Product {
+  id         Int       @id @default(autoincrement())
+  sku        String    @unique
+  name       String
+  category   String
+  price      Float
+  stock      Int
+  reorderAt  Int       @default(15)
+  supplierId Int?
+  supplier   Supplier? @relation(fields: [supplierId], references: [id])
+  updatedAt  DateTime  @updatedAt
+}
+
+model Customer {
+  id        Int       @id @default(autoincrement())
+  name      String
+  email     String    @unique
+  phone     String
+  segment   String    @default("Retail")
+  sales     Sale[]
+  invoices  Invoice[]
+  createdAt DateTime  @default(now())
+}
+
+model Sale {
+  id         Int      @id @default(autoincrement())
+  orderCode  String   @unique
+  customerId Int
+  customer   Customer @relation(fields: [customerId], references: [id])
+  itemsCount Int
+  total      Float
+  payment    String
+  status     String   @default("Completed")
+  createdAt  DateTime @default(now())
+}
+
+model Invoice {
+  id         Int      @id @default(autoincrement())
+  invoiceNo  String   @unique
+  customerId Int
+  customer   Customer @relation(fields: [customerId], references: [id])
+  amount     Float
+  status     String   @default("Pending")
+  dueDate    DateTime
+  createdAt  DateTime @default(now())
+}
+
+model PurchaseOrder {
+  id         Int      @id @default(autoincrement())
+  poNumber   String   @unique
+  supplierId Int
+  supplier   Supplier @relation(fields: [supplierId], references: [id])
+  itemsCount Int
+  totalCost  Float
+  status     String   @default("Ordered")
+  createdAt  DateTime @default(now())
+}
+
+model Expense {
+  id         Int      @id @default(autoincrement())
+  category   String
+  vendor     String
+  amount     Float
+  notes      String?
+  incurredAt DateTime @default(now())
+}
+
+model AuditLog {
+  id        Int      @id @default(autoincrement())
+  userId    Int?
+  user      User?    @relation(fields: [userId], references: [id])
+  action    String
+  entity    String
+  details   String
+  createdAt DateTime @default(now())
+}
