@@ -9,7 +9,8 @@ export type NavTab =
   | "Expenses"
   | "Reports"
   | "Users"
-  | "Audit Log";
+  | "Audit Log"
+  | "Settings";
 
 export interface Product {
   id: number;
@@ -28,18 +29,21 @@ export interface Sale {
   items: number;
   total: number;
   payment: "Card" | "UPI" | "Bank Transfer" | "Cash";
-  status: "Completed" | "Refunded";
+  status: "Completed" | "Pending" | "Cancelled";
   date: string;
 }
 
 export interface Customer {
   id: number;
+  code: string;
   name: string;
   email: string;
   phone: string;
   segment: "Enterprise" | "Wholesale" | "Retail";
+  status: "Active" | "Inactive";
   orders: number;
   spent: number;
+  balance: number;
 }
 
 export interface Invoice {
@@ -95,4 +99,12 @@ export interface AuditEntry {
   entity: string;
   details: string;
   timestamp: string;
+}
+
+export interface BusinessSettings {
+  businessName: string;
+  currency: string;
+  taxRate: string;
+  lowStockThreshold: number;
+  emailAlerts: boolean;
 }
